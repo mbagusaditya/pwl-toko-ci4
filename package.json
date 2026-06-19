@@ -1,0 +1,18 @@
+{
+  "dependencies": {},
+  "devDependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.8",
+    "sass": "^1.98.0",
+    "vite": "^8.0.3",
+    "vite-plugin-codeigniter": "^2.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "trustedDependencies": [
+    "@parcel/watcher"
+  ],
+  "type": "module"
+}
