@@ -30,7 +30,15 @@ $routes->delete("/keranjang/(:any)", 'CartController::destroy/$1');
 
 $routes->delete("/keranjang", "CartController::clear");
 
+$routes->get("/checkout", "CheckoutController::index");
 $routes->post("/checkout", "CheckoutController::store");
+
+$routes->get("ajax/destinations", "DestinationController::destinations", [
+    "filter" => "auth",
+]);
+$routes->get("ajax/costs", "DestinationController::costs", [
+    "filter" => "auth",
+]);
 
 $routes->get("/session/clear", function () {
     session()->remove("cart");

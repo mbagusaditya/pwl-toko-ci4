@@ -14,7 +14,7 @@ class ProductController extends BaseController
     {
         $products = new Product()->findAll();
 
-        return view("v_product", [
+        return view("pages/v_product", [
             "title" => "Produk",
             "products" => $products,
         ]);

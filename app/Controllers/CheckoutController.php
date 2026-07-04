@@ -5,34 +5,85 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\Cart;
 use App\Models\Product;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use CodeIgniter\HTTP\ResponseInterface;
 
 class CheckoutController extends BaseController
 {
-    public function store()
+    protected $helpers = ["form"];
+
+    public function index()
     {
-        $userId = session()->get("auth")["id"];
+        $items = session()->get("cart");
 
-        $products = new Cart()
-            ->where("user_id", $userId)
-            ->select("products.*, carts.amount as amount, carts.id as cart_id")
-            ->join("products", "products.id = carts.product_id")
-            ->findAll();
+        $subtotal = 0;
 
-        foreach ($products as $product) {
-            if ($product["amount"] <= $product["stock"]) {
-                new Product()->save([
-                    "stock" => $product["stock"] - $product["amount"],
-                    "id" => $product["id"],
-                ]);
-            }
+        foreach ($items as $item) {
+            $subtotal += $item["price"] * $item["qty"];
         }
 
-        session()->setFlashdata("alert", [
-            "type" => "success",
-            "message" => "berhasil checkout",
+        return view("pages/v_checkout", [
+            "title" => "Checkout",
+            "items" => $items,
+            "subtotal" => $subtotal,
         ]);
+    }
 
-        return redirect()->back();
+    public function store()
+    {
+        $cartItems = session()->get("cart");
+
+        if (empty($cartItems)) {
+            return redirect()->back();
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        $subtotal = 0;
+
+        foreach ($cartItems as $item) {
+            $subtotal += $item["qty"] * $item["price"];
+        }
+
+        $ongkir = (int) $this->request->getPost("ongkir");
+
+        $transaction = [
+            "username" => $this->request->getPost("username"),
+            "alamat" => $this->request->getPost("alamat"),
+            "ongkir" => $ongkir,
+            "total_harga" => $subtotal + $ongkir,
+            "status" => 0,
+        ];
+
+        // insert transaction
+        if (!new Transaction()->insert($transaction)) {
+            $db->transRollback();
+            return redirect()->back()->with("error", "Gagal membuat transaksi");
+        }
+
+        $transactionId = new TransactionDetail()->getInsertID();
+
+        // insert transaction detail
+        foreach ($cartItems as $item) {
+            new TransactionDetail()->insert([
+                "transaction_id" => $transactionId,
+                "product_id" => $item["product_id"],
+                "jumlah" => $item["qty"],
+                "diskon" => 0,
+                "subtotal_harga" => $item["qty"] * $item["price"],
+            ]);
+        }
+
+        $db->transComplete();
+
+        if (!$db->transStatus()) {
+            return redirect()->back()->with("error", "Gagal membuat transaksi");
+        }
+
+        //hapus session keranjang belanja
+        session()->remove("cart");
+        return redirect()->to(base_url());
     }
 }

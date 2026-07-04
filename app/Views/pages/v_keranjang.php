@@ -66,9 +66,12 @@
                                             ["_method" => "PUT"],
                                         ) ?>
                                             <div class="d-flex gap-2">
-                                                <button class="btn btn-outline-primary btn-sm product-minus" type="button" onclick="minusProduct(<?= $product[
-                                                    "product_id"
-                                                ] ?>)">
+                                                <button class="btn btn-outline-primary btn-sm product-minus" type="button" onclick="minusProduct(
+                                                    <?= $product[
+                                                        "product_id"
+                                                    ] ?>, <?= $product[
+    "qty"
+] ?>)">
                                                     <i class="bi bi-dash"></i>
                                                 </button>
 

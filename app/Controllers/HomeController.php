@@ -6,7 +6,7 @@ class HomeController extends BaseController
 {
     public function index(): string
     {
-        return view("v_home", [
+        return view("pages/v_home", [
             "title" => "Home",
         ]);
     }
