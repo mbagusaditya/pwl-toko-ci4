@@ -136,7 +136,7 @@
                               <tr>
                                   <td colspan="2"></td>
                                   <td>Subtotal</td>
-                                  <td><span id="total"><?= "Rp. " .
+                                  <td><span id="subtotal"><?= "Rp. " .
                                       $subtotal ?></span></td>
                               </tr>
                               <tr>
@@ -168,8 +168,7 @@ $(document).ready(function() {
       let total = subtotal + ongkir;
 
       $("#ongkir").val(ongkir);
-      $("#subtotal").text(`IDR ${total.toLocaleString('id-ID')}`);
-      $("#total_harga").val(total);
+      $("#total").text('Rp. ' + total);
   }
 
 	$('#kelurahan').select2({

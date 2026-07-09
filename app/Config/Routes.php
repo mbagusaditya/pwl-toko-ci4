@@ -43,3 +43,7 @@ $routes->get("ajax/costs", "DestinationController::costs", [
 $routes->get("/session/clear", function () {
     session()->remove("cart");
 });
+
+$routes->get('/info', function () {
+    phpinfo();
+});

@@ -155,11 +155,9 @@
         </button>
         <?= form_close() ?>
 
-        <?= form_open("/checkout") ?>
-        <button class="btn btn-primary" type="submit">
+        <a href="/checkout" class="btn btn-primary" type="submit">
             Checkout
-        </button>
-        <?= form_close() ?>
+        </a>
     </div>
 </div>
 
